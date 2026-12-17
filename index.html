@@ -930,9 +930,9 @@ function paintGlow(P, pc, k = 1) {
   P.clear();
   pc.ranges.forEach((rg, i) => {
     const pts = rg.half ? offsetPts(pc.samples[i], rg.half * 3) : pc.samples[i].map(q => q.p);
-    const c = mixHex(rg.color, '#ffffff', .12);
-    P.line(pts, 12, hexRGBA(c, .42 * k), 24);
-    P.line(pts, 12, hexRGBA(c, .50 * k), 8);
+    const c = rg.color;
+    P.line(pts, 12, hexRGBA(c, .48 * k), 24);
+    P.line(pts, 12, hexRGBA(c, .58 * k), 8);
   });
 }
 
@@ -959,7 +959,7 @@ async function start3D() {
     const pm = new T.PMREMGenerator(r); envs.set(r, pm.fromScene(new RoomEnvironment(), 0.04).texture); pm.dispose();
   }
   const scene = new T.Scene();
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.3;
   const B = M.bbox, CX = (B.x0 + B.x1) / 2, CY = (B.y0 + B.y1) / 2;
 
   // paret
@@ -999,11 +999,11 @@ async function start3D() {
   const W3 = new T.Color('#ffffff');
   function tubeMat(hex) {
     const c = new T.Color(hex);
-    const m = new T.MeshPhysicalMaterial({ color:c.clone(), roughness:.36, metalness:0, clearcoat:.6, clearcoatRoughness:.28, sheen:.4, sheenRoughness:.5, sheenColor:c.clone().lerp(W3, .6) });
-    m.userData = { lit:c.clone().lerp(W3, .06), off:c.clone().lerp(W3, .5), em:c.clone().lerp(W3, .18) };
+    const m = new T.MeshPhysicalMaterial({ color:c.clone(), roughness:.36, metalness:0, clearcoat:.6, clearcoatRoughness:.28, sheen:.15, sheenRoughness:.5, sheenColor:c.clone().lerp(W3, .6) });
+    m.userData = { lit:c.clone(), off:c.clone().lerp(W3, .5), em:c.clone() };
     return m;
   }
-  const setMatLight = (m, f) => { const u = m.userData; m.color.copy(u.off).lerp(u.lit, f); m.emissive.copy(u.em).multiplyScalar(.75 * f); };
+  const setMatLight = (m, f) => { const u = m.userData; m.color.copy(u.off).lerp(u.lit, f); m.emissive.copy(u.em).multiplyScalar(.9 * f); };
   const standMat = new T.MeshStandardMaterial({ color:'#e7e7e7', roughness:.55 });
   const frostMat = new T.MeshPhysicalMaterial({ color:'#f3f3f3', roughness:.42, clearcoat:.4, clearcoatRoughness:.35 });
   const ringMat = new T.MeshStandardMaterial({ color:'#121212', roughness:.42, metalness:0 });
