@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Làmpada Metro</title>
+<title>Metro Lamp</title>
 <meta name="description" content="Làmpada de paret amb les línies del metro de Barcelona. Cada línia és una peça de llum: tria les que vulguis.">
 <meta name="theme-color" content="#ffffff">
 <style>
@@ -41,6 +41,31 @@ h1{font-size:clamp(40px,4.4vw,72px);line-height:.98;letter-spacing:-.04em;font-w
 .cta svg{width:14px;height:14px}
 .hero-caption{position:absolute;right:var(--pad);bottom:clamp(28px,6vh,64px);font-size:14px;color:var(--grey);font-variant-numeric:tabular-nums}
 
+/* recorregut inicial */
+.story{position:relative;height:760vh}
+.story-stage{position:sticky;top:0;height:100svh;overflow:hidden;margin-top:calc(-1 * var(--hdr))}
+.story-stage canvas,.story-stage svg.flat{position:absolute;inset:0;width:100%;height:100%;display:block}
+.steps{position:absolute;inset:0;pointer-events:none}
+.steps::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.94) 0,rgba(255,255,255,.82) 24%,rgba(255,255,255,0) 40%)}
+@media (max-width:900px){.steps::before{display:none}}
+.step{position:absolute;left:var(--pad);top:52%;width:min(30vw,30rem);opacity:0;visibility:hidden;transform:translateY(-50%)}
+.step a{pointer-events:auto}
+.step h2{font-size:clamp(30px,2.9vw,46px);line-height:1.04;letter-spacing:-.035em;font-weight:700;margin-bottom:.45em}
+.step p{font-size:clamp(16px,1.2vw,19px);color:var(--grey);max-width:24em}
+.step .kicker{font-size:14px;color:var(--ink);margin-bottom:18px;font-variant-numeric:tabular-nums}
+.s-open h1{font-size:clamp(64px,9vw,148px);line-height:.92;letter-spacing:-.055em;margin-bottom:.22em}
+.s-open .lead{font-size:clamp(18px,1.5vw,22px);color:var(--ink)}
+.s-open .hint{margin-top:40px;font-size:14px;color:var(--grey)}
+.s-final h2.final{font-size:clamp(40px,4.4vw,72px);line-height:.98;letter-spacing:-.04em}
+.s-final p{margin-bottom:26px}
+.s-final .hero-caption{position:static;margin:22px 0 0;font-size:14px}
+.progress{position:absolute;left:var(--pad);right:var(--pad);bottom:22px;height:1px;background:#e8e8e8}
+.progress span{display:block;height:1px;background:var(--ink);width:0}
+@media (max-width:900px){
+  .story-stage{margin-top:0}
+  .step{left:0;right:0;width:auto;top:auto;bottom:0;transform:none!important;padding:22px var(--pad) 40px;background:linear-gradient(rgba(255,255,255,0),#fff 22%)}
+  .s-open h1{font-size:64px}
+}
 /* configurador */
 .config{display:grid;grid-template-columns:minmax(0,62fr) minmax(380px,38fr);border-top:1px solid var(--line)}
 .stage{position:sticky;top:var(--hdr);height:calc(100svh - var(--hdr));overflow:hidden;background:#fff}
@@ -182,21 +207,25 @@ footer{padding:28px var(--pad) 40px;border-top:1px solid var(--line);font-size:1
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#inici">Làmpada Metro</a>
+  <a class="brand" href="#inici">Metro Lamp</a>
   <nav aria-label="Principal"><a href="#configura">Configura</a><a href="#com-funciona">Com funciona</a></nav>
 </header>
 
 <main>
-  <section class="hero" id="inici" aria-labelledby="heroTitle">
-    <div class="hero-stage" id="heroStage">
-      <canvas id="heroCanvas" role="img" aria-label="La làmpada de front, encesa a la paret."></canvas>
+  <section class="story" id="inici" aria-label="Metro Lamp">
+    <div class="story-stage" id="heroStage">
+      <canvas id="heroCanvas" role="img" aria-label="Metro Lamp: la xarxa del metro feta de tubs de llum, a la paret."></canvas>
+      <div class="steps">
+        <div class="step s-open" data-a="0" data-b=".085"><h1>Metro Lamp</h1><p class="lead">El metro de Barcelona, fet llum a la paret.</p><p class="hint">Baixa per recórrer-la ↓</p></div>
+        <div class="step" data-a=".13" data-b=".28"><p class="kicker">01 · L'endoll</p><h2>Tot comença a Hospital de Bellvitge.</h2><p>El cable entra per la L1. D'aquí surt el corrent per a tota la làmpada.</p></div>
+        <div class="step" data-a=".33" data-b=".51"><p class="kicker">02 · Les peces</p><h2>Cada línia és una peça.</h2><p>Un tub translúcid amb LEDs a dins: 77 en els 966 mm de la L1. Cada marca és una estació.</p></div>
+        <div class="step" data-a=".56" data-b=".67"><p class="kicker">03 · Els botons</p><h2>Els botons connecten les línies.</h2><p>A cada correspondència hi ha un botó de llum blanca. El corrent hi passa d'una línia a l'altra.</p></div>
+        <div class="step" data-a=".69" data-b=".78"><p class="kicker">04 · Els nivells</p><h2>Cada línia té el seu nivell.</h2><p>De la paret cap enfora, a 18 mm l'un de l'altre. Si entre dues línies queda un nivell buit, hi va un pont.</p></div>
+        <div class="step" data-a=".80" data-b=".885"><p class="kicker">05 · La xarxa</p><h2>8 peces. 22 botons.</h2><p>Es venen per separat: comença per la L1 i afegeix les línies que vulguis.</p></div>
+        <div class="step s-final" data-a=".91" data-b="9"><h2 class="final" id="heroTitle">El metro, peça a peça.</h2><p>Cada línia és un tub de llum. Tria les que vulguis: s'apilen a la paret i s'encenen juntes.</p><a class="cta" href="#configura">Configura-la <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2 7.5 7 12.5l5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a><p class="hero-caption" id="heroCaption">Xarxa sencera · 8 peces</p></div>
+      </div>
+      <div class="progress" aria-hidden="true"><span id="progBar"></span></div>
     </div>
-    <div class="hero-text">
-      <h1 id="heroTitle">El metro, peça a peça.</h1>
-      <p class="hero-sub">Cada línia és un tub de llum. Tria les que vulguis: s'apilen a la paret i s'encenen juntes.</p>
-      <a class="cta" href="#configura">Configura-la <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2 7.5 7 12.5l5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
-    </div>
-    <p class="hero-caption" id="heroCaption">Xarxa sencera · 8 peces</p>
   </section>
 
   <section class="config" id="configura" aria-label="Configurador">
@@ -268,7 +297,7 @@ footer{padding:28px var(--pad) 40px;border-top:1px solid var(--line);font-size:1
 
 <footer>
   <span>Esquema propi fet amb les dades obertes de TMB. No és el plànol oficial del metro.</span>
-  <span>Làmpada Metro</span>
+  <span>Metro Lamp</span>
 </footer>
 <div class="sr" aria-live="polite" id="live"></div>
 
@@ -487,7 +516,7 @@ function buildModel() {
     const seen = new Set(); pc.ticks = [];
     for (const [S, from] of pc.tickSubs) for (const st of S.stations) {
       if (st.s < from - 0.5 || st.corr || seen.has(st.name)) continue;
-      seen.add(st.name); pc.ticks.push({ p:st.p, d:st.d, color:S.color, name:st.name });
+      seen.add(st.name); pc.ticks.push({ p:st.p, d:st.d, s:st.s, color:S.color, name:st.name });
     }
     // bbox
     let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
@@ -692,10 +721,9 @@ function update() {
   $('#sumW').textContent = `${dec1(R.W)} W`;
   $('#sumMa').textContent = `${grp(R.mA)} mA a 24 V, només el que s'encén`;
   const n = sel.size;
-  $('#heroCaption').textContent = n ? `${pname || 'Personalitzada'} · ${n} ${n === 1 ? 'peça' : 'peces'} · ${sizeTxt(R.size)}` : 'Cap peça triada';
+  { const RA = compute(new Set(PIECES.map(p => p.id))); $('#heroCaption').textContent = `Xarxa sencera · 8 peces · ${sizeTxt(RA.size)}`; }
   $('#ghostKey').style.visibility = n < 8 ? 'visible' : 'hidden';
   const lit = PIECES.filter(p => R.powered.has(p.id)).map(p => p.name);
-  $('#heroCanvas').setAttribute('aria-label', n ? `La làmpada de front a la paret. Encesa: ${lit.length ? joinCa(lit) : 'cap peça'}.` : 'Paret buida: cap peça triada.');
   $('#stageCanvas').setAttribute('aria-label', `Vista ${state.view === 'front' ? 'de front' : 'en 3D'} de la làmpada amb ${n} ${n === 1 ? 'peça' : 'peces'}.`);
   if (state.corr && !R.active.some(a => a.c.name === state.corr)) closeCard(false);
   else if (state.corr) renderCard();
@@ -935,7 +963,7 @@ function paintGlow(P, pc, k = 1) {
   P.clear();
   pc.ranges.forEach((rg, i) => {
     const pts = rg.half ? offsetPts(pc.samples[i], rg.half * 3) : pc.samples[i].map(q => q.p);
-    const c = mixHex(rg.color, '#ffffff', .1);
+    const c = mixHex(rg.color, '#ffffff', .25);
     P.line(pts, 12, hexRGBA(c, .48 * k), 24);
     P.line(pts, 12, hexRGBA(c, .58 * k), 8);
   });
@@ -964,7 +992,7 @@ async function start3D() {
     const pm = new T.PMREMGenerator(r); envs.set(r, pm.fromScene(new RoomEnvironment(), 0.04).texture); pm.dispose();
   }
   const scene = new T.Scene();
-  scene.environmentIntensity = 0.36;
+  scene.environmentIntensity = 0.45;
   const B = M.bbox, CX = (B.x0 + B.x1) / 2, CY = (B.y0 + B.y1) / 2;
 
   // paret
@@ -978,6 +1006,12 @@ async function start3D() {
   const shPlane = new T.Mesh(new T.PlaneGeometry(REG.x1 - REG.x0, REG.y1 - REG.y0), new T.MeshBasicMaterial({ map:shTex, transparent:true, depthWrite:false, toneMapped:false }));
   shPlane.position.set((REG.x0 + REG.x1) / 2, (REG.y0 + REG.y1) / 2, 0.15); shPlane.renderOrder = 1; scene.add(shPlane);
   const shPainter = painter(shCanvas, REG, SH);
+  // segona capa d'ombres per al recorregut inicial (sempre la xarxa sencera)
+  const shCanvas2 = document.createElement('canvas'); shCanvas2.width = shCanvas.width; shCanvas2.height = shCanvas.height;
+  const shTex2 = new T.CanvasTexture(shCanvas2); shTex2.colorSpace = T.SRGBColorSpace;
+  const shPlane2 = new T.Mesh(shPlane.geometry, new T.MeshBasicMaterial({ map:shTex2, transparent:true, depthWrite:false, toneMapped:false }));
+  shPlane2.position.copy(shPlane.position); shPlane2.renderOrder = 1; scene.add(shPlane2);
+  const shPainter2 = painter(shCanvas2, REG, SH);
 
   // llums
   const key = new T.DirectionalLight(0xffffff, 1.25);
@@ -1005,10 +1039,18 @@ async function start3D() {
   function tubeMat(hex) {
     const c = new T.Color(hex);
     const m = new T.MeshPhysicalMaterial({ color:c.clone(), roughness:.36, metalness:0, clearcoat:.6, clearcoatRoughness:.28, sheen:.15, sheenRoughness:.5, sheenColor:c.clone().lerp(W3, .6) });
-    m.userData = { lit:c.clone().lerp(W3, .04), off:c.clone().lerp(W3, .5), em:c.clone().lerp(W3, .05) };
+    m.userData = { lit:c.clone().lerp(W3, .24), off:c.clone().lerp(W3, .55), em:c.clone().lerp(W3, .3), uRev:{ value:1e9 } };
+    m.userData.uOff = { value:m.userData.off.clone() };
+    m.onBeforeCompile = sh => {         // encesa progressiva al llarg del tub (recorregut inicial)
+      sh.uniforms.uRev = m.userData.uRev; sh.uniforms.uOff = m.userData.uOff;
+      sh.vertexShader = 'attribute float aS;\nvarying float vS;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvS = aS;');
+      sh.fragmentShader = 'uniform float uRev;\nuniform vec3 uOff;\nvarying float vS;\n' + sh.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat revK = 1.0 - smoothstep(uRev - 30.0, uRev, vS);\ndiffuseColor.rgb = mix(uOff, diffuseColor.rgb, revK);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= revK;');
+    };
     return m;
   }
-  const setMatLight = (m, f) => { const u = m.userData; m.color.copy(u.off).lerp(u.lit, f); m.emissive.copy(u.em).multiplyScalar(.7 * f); };
+  const setMatLight = (m, f) => { const u = m.userData; m.color.copy(u.off).lerp(u.lit, f); m.emissive.copy(u.em).multiplyScalar(.6 * f); };
   const standMat = new T.MeshStandardMaterial({ color:'#e7e7e7', roughness:.55 });
   const frostMat = new T.MeshPhysicalMaterial({ color:'#f3f3f3', roughness:.42, clearcoat:.4, clearcoatRoughness:.35 });
   const ringMat = new T.MeshStandardMaterial({ color:'#121212', roughness:.42, metalness:0 });
@@ -1022,10 +1064,10 @@ async function start3D() {
     const a0 = half === 0 ? 0 : half > 0 ? -Math.PI / 2 : Math.PI / 2, span = half === 0 ? Math.PI * 2 : Math.PI;
     const cols = half === 0 ? 24 : 12, CAP = 7, rings = [];
     const f = pts[0], l = pts[pts.length - 1];
-    if (capS) for (let k = 0; k < CAP; k++) { const ph = Math.PI / 2 * (1 - k / CAP); rings.push({ c:[f.p[0] - f.d[0] * r * Math.sin(ph), f.p[1] - f.d[1] * r * Math.sin(ph)], d:f.d, rad:r * Math.cos(ph), nr:Math.cos(ph), na:-Math.sin(ph) }); }
-    for (const q of pts) rings.push({ c:q.p, d:q.d, rad:r, nr:1, na:0 });
-    if (capE) for (let k = 1; k <= CAP; k++) { const ph = Math.PI / 2 * k / CAP; rings.push({ c:[l.p[0] + l.d[0] * r * Math.sin(ph), l.p[1] + l.d[1] * r * Math.sin(ph)], d:l.d, rad:r * Math.cos(ph), nr:Math.cos(ph), na:Math.sin(ph) }); }
-    const pos = new Float32Array(rings.length * (cols + 1) * 3), nor = new Float32Array(pos.length);
+    if (capS) for (let k = 0; k < CAP; k++) { const ph = Math.PI / 2 * (1 - k / CAP); rings.push({ s:f.s, c:[f.p[0] - f.d[0] * r * Math.sin(ph), f.p[1] - f.d[1] * r * Math.sin(ph)], d:f.d, rad:r * Math.cos(ph), nr:Math.cos(ph), na:-Math.sin(ph) }); }
+    for (const q of pts) rings.push({ s:q.s, c:q.p, d:q.d, rad:r, nr:1, na:0 });
+    if (capE) for (let k = 1; k <= CAP; k++) { const ph = Math.PI / 2 * k / CAP; rings.push({ s:l.s, c:[l.p[0] + l.d[0] * r * Math.sin(ph), l.p[1] + l.d[1] * r * Math.sin(ph)], d:l.d, rad:r * Math.cos(ph), nr:Math.cos(ph), na:Math.sin(ph) }); }
+    const pos = new Float32Array(rings.length * (cols + 1) * 3), nor = new Float32Array(pos.length), sA = new Float32Array(pos.length / 3);
     let o = 0;
     for (const g of rings) {
       const N = [-g.d[1], g.d[0]];
@@ -1033,7 +1075,7 @@ async function start3D() {
         const a = a0 + span * j / cols, ca = Math.cos(a), sa = Math.sin(a);
         const rx = ca * N[0], ry = ca * N[1], rz = sa;
         pos[o] = g.c[0] + rx * g.rad; pos[o + 1] = g.c[1] + ry * g.rad; pos[o + 2] = z + rz * g.rad;
-        nor[o] = rx * g.nr + g.d[0] * g.na; nor[o + 1] = ry * g.nr + g.d[1] * g.na; nor[o + 2] = rz * g.nr; o += 3;
+        nor[o] = rx * g.nr + g.d[0] * g.na; nor[o + 1] = ry * g.nr + g.d[1] * g.na; nor[o + 2] = rz * g.nr; sA[o / 3] = g.s; o += 3;
       }
     }
     const idx = [];
@@ -1043,6 +1085,7 @@ async function start3D() {
     }
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); geo.setIndex(idx);
+    geo.setAttribute('aS', new T.BufferAttribute(sA, 1));
     return geo;
   }
 
@@ -1057,7 +1100,8 @@ async function start3D() {
     const byColor = {};
     for (const t of pc.ticks) (byColor[t.color] ||= []).push(t);
     for (const [hex, list] of Object.entries(byColor)) {
-      const im = new T.InstancedMesh(tickGeo, matFor(hex), list.length);
+      const tg = tickGeo.clone(); tg.setAttribute('aS', new T.InstancedBufferAttribute(new Float32Array(list.map(t => t.s)), 1));
+      const im = new T.InstancedMesh(tg, matFor(hex), list.length);
       list.forEach((t, i) => { q4.setFromAxisAngle(AZ, Math.atan2(t.d[1], t.d[0])); im.setMatrixAt(i, m4.compose(v3.set(t.p[0], t.p[1], z), q4, one)); });
       group.add(im);
     }
@@ -1094,29 +1138,34 @@ async function start3D() {
 
   // elements dinàmics: suports, columnes, ponts, enllaços i botons
   const dyn = new T.Group(); scene.add(dyn);
-  let standIM = null, btnMeshes = new Map(), ex = 0, exTarget = 0, curR = null, hiName = null;
-  function buildDyn() {
-    dyn.clear(); btnMeshes = new Map();
-    if (standIM) standIM.dispose();
-    const items = sceneItems(curR, ex);
+  const dynStory = new T.Group(); scene.add(dynStory);
+  let standIM = null, btnMeshes = new Map(), storyBtns = new Map(), ex = 0, exTarget = 0, curR = null, hiName = null;
+  const RA = compute(new Set(PIECES.map(p => p.id)));
+  function buildDyn(story) {
+    const dyn_ = story ? dynStory : dyn, curR_ = story ? RA : curR, ex_ = story ? 0 : ex;
+    const btns = new Map();
+    dyn_.clear();
+    if (story) storyBtns = btns; else btnMeshes = btns;
+    const items = sceneItems(curR_, ex_);
     const stands = [...items.stands.map(s => ({ p:s.p, h:s.z1 })), ...items.stacks.map(s => ({ p:s.p, h:s.zlo - TUBE_R }))];
-    standIM = new T.InstancedMesh(standGeo, standMat, Math.max(1, stands.length));
-    standIM.count = stands.length;
-    stands.forEach((s, i) => standIM.setMatrixAt(i, m4.compose(v3.set(s.p[0], s.p[1], 0), q4.identity(), new T.Vector3(1, 1, s.h))));
-    dyn.add(standIM);
+    const sIM = new T.InstancedMesh(standGeo, standMat, Math.max(1, stands.length));
+    sIM.count = stands.length;
+    stands.forEach((s, i) => sIM.setMatrixAt(i, m4.compose(v3.set(s.p[0], s.p[1], 0), q4.identity(), new T.Vector3(1, 1, s.h))));
+    dyn_.add(sIM);
     for (const st of items.stacks) {
-      if (st.zhi > st.zlo) { const c = new T.Mesh(colGeo, frostMat); c.position.set(st.p[0], st.p[1], st.zlo); c.scale.set(1, 1, st.zhi - st.zlo); dyn.add(c); }
-      for (const z of st.empty) { const b = new T.Mesh(bridgeGeo, frostMat); b.position.set(st.p[0], st.p[1], z); dyn.add(b); }
+      if (st.zhi > st.zlo) { const c = new T.Mesh(colGeo, frostMat); c.position.set(st.p[0], st.p[1], st.zlo); c.scale.set(1, 1, st.zhi - st.zlo); dyn_.add(c); }
+      for (const z of st.empty) { const b = new T.Mesh(bridgeGeo, frostMat); b.position.set(st.p[0], st.p[1], z); dyn_.add(b); }
       for (const l of st.links) {
         const dx = st.p[0] - l.from[0], dy = st.p[1] - l.from[1], len = Math.hypot(dx, dy);
-        const m = new T.Mesh(linkGeo, frostMat); m.position.set(l.from[0], l.from[1], l.z); m.rotation.z = Math.atan2(dy, dx) - Math.PI / 2; m.scale.set(1, len, 1); dyn.add(m);
+        const m = new T.Mesh(linkGeo, frostMat); m.position.set(l.from[0], l.from[1], l.z); m.rotation.z = Math.atan2(dy, dx) - Math.PI / 2; m.scale.set(1, len, 1); dyn_.add(m);
       }
       const g = new T.Group(); g.position.set(st.p[0], st.p[1], st.zhi + TUBE_R - 1.5);
       const ring = new T.Mesh(ringGeo, ringMat), disc = new T.Mesh(discGeo, discOff);
       g.add(ring, disc);
       const hi = new T.Mesh(glowRing, hiMat); hi.position.z = btnH + .3; hi.visible = st.a.c.name === hiName; hi.layers.set(1); g.add(hi);
-      dyn.add(g); btnMeshes.set(st.a.c.name, { g, disc, a:st.a, hi, front:st.front });
+      dyn_.add(g); btns.set(st.a.c.name, { g, disc, a:st.a, hi, front:st.front });
     }
+    if (story) { paintShadows(shPainter2, items, cable2D); shTex2.needsUpdate = true; return; }
     paintShadows(shPainter, items, curR.sel.has('L1') ? cable2D : null);
     shTex.needsUpdate = true;
     updateButtons();
@@ -1135,6 +1184,78 @@ async function start3D() {
     o.group.position.z = EXPLODE * ex * PIECE[id].level;
     o.ghost.position.z = o.group.position.z;
   }
+
+  // ---- recorregut inicial (scroll) ----
+  buildDyn(true);
+  const L1g = M.subs.L1.g, L1len = L1g.total;
+  const corrP = (name, pid) => { const c = M.corr.find(c => c.name === name); return (pid ? c.at[pid] : Object.values(c.at)[0]).p; };
+  const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  const ramp = (p, a, w = .03) => sm((p - a) / w);
+  const revealAt = p => sm((p - .32) / .2) * L1len;
+  let storyP = 0;
+  function storyLight(p) {
+    return { f:{ L1:ramp(p, .30, .02), L2:ramp(p, .565), L3:ramp(p, .595), L4:ramp(p, .625), S:ramp(p, .79), N:ramp(p, .805), L5:ramp(p, .82), L11:ramp(p, .835) },
+      rev:p >= .53 ? 1e9 : revealAt(p) };
+  }
+  function lookStory() {
+    const L = storyLight(storyP);
+    for (const pc of PIECES) {
+      const o = P3[pc.id], f = L.f[pc.id];
+      o.group.visible = true; o.ghost.visible = false; o.group.position.z = 0;
+      for (const m of o.mats) { setMatLight(m, f); m.userData.uRev.value = pc.id === 'L1' ? L.rev : 1e9; }
+      o.glow.material.opacity = pc.id === 'L1' ? f * Math.min(1, L.rev / L1len) : f;
+    }
+    dyn.visible = false; shPlane.visible = false; dynStory.visible = true; shPlane2.visible = true;
+    const spark = storyP < .26;
+    for (const [name, b] of storyBtns) {
+      const lit = spark ? name === 'Catalunya' : b.a.selAt.some(id => L.f[id] > .5 && (id !== 'L1' || L.rev >= b.a.c.at.L1.s));
+      b.disc.material = lit ? discLit : discOff;
+    }
+  }
+  function lookConfig() {
+    for (const pc of PIECES) { applyPiece(pc.id); for (const m of P3[pc.id].mats) m.userData.uRev.value = 1e9; }
+    dyn.visible = true; shPlane.visible = true; dynStory.visible = false; shPlane2.visible = false;
+    updateButtons();
+  }
+  let Dfull = 3000;
+  const pCat = corrP('Catalunya', 'L1'), pPdg = corrP('Passeig de Gràcia', 'L4'), pHB = at(L1g, 0).p;
+  function storyKeys() {
+    return [
+      { p:0,    t:[pCat[0], pCat[1], 40], d:1150, az:.30, pol:1.32 },
+      { p:.09,  t:[pCat[0], pCat[1], 40], d:1500, az:.18, pol:1.40 },
+      { p:.21,  t:[pHB[0] + 14, pHB[1] - 30, 30], d:1250, az:-.38, pol:1.30 },
+      { p:.31,  t:[pHB[0], pHB[1], 30], d:1700, az:-.12, pol:1.47 },
+      { p:.53,  follow:true, d:2300, az:.05, pol:1.5 },
+      { p:.62,  t:[pPdg[0], pPdg[1], 60], d:1250, az:-.85, pol:1.18 },
+      { p:.76,  t:[pPdg[0], pPdg[1], 60], d:1450, az:-1.0, pol:1.12 },
+      { p:.90,  t:[CX, CY, 60], d:Dfull, az:0, pol:Math.PI / 2 },
+      { p:1.01, t:[CX, CY, 60], d:Dfull, az:0, pol:Math.PI / 2 }
+    ];
+  }
+  const frontTarget = p => { const r = at(L1g, revealAt(p)); return [r.p[0], r.p[1], 30]; };
+  function storyCamera(p) {
+    const K = storyKeys();
+    let i = 0; while (i < K.length - 2 && p > K[i + 1].p) i++;
+    const a = K[i], b = K[i + 1], t = sm((p - a.p) / (b.p - a.p));
+    const ta = a.follow ? frontTarget(a.p) : a.t, tb = b.follow ? frontTarget(p) : b.t;
+    const tgt = b.follow ? frontTarget(p) : ta.map((v, k) => v + (tb[k] - v) * t);
+    const d = Math.exp(Math.log(a.d) + (Math.log(b.d) - Math.log(a.d)) * t), az = a.az + (b.az - a.az) * t, pol = a.pol + (b.pol - a.pol) * t;
+    heroCam.position.set(tgt[0] + d * Math.sin(pol) * Math.sin(az), tgt[1] + d * Math.cos(pol), tgt[2] + d * Math.sin(pol) * Math.cos(az));
+    heroCam.up.set(0, 1, 0); heroCam.lookAt(tgt[0], tgt[1], tgt[2]);
+  }
+  function readScroll() {
+    const r = $('#inici').getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
+    const p = Math.max(0, Math.min(1, -r.top / span));
+    document.querySelectorAll('.step').forEach(el => {
+      const a = +el.dataset.a, b = +el.dataset.b, w = .022;
+      const o = Math.min(sm((p - a) / w + (a <= 0 ? 1 : 0)), sm((b - p) / w));
+      el.style.opacity = o.toFixed(3); el.style.visibility = o > .01 ? 'visible' : 'hidden';
+      el.style.transform = `translateY(calc(-50% + ${((1 - o) * 14 * (p < a ? 1 : -1)).toFixed(1)}px))`;
+    });
+    $('#progBar').style.width = (p * 100).toFixed(2) + '%';
+    if (p !== storyP || !readScroll.done) { storyP = p; readScroll.done = true; storyCamera(p); needHero = true; schedule(); }
+  }
+  addEventListener('scroll', readScroll, { passive:true });
 
   // càmeres
   const heroCam = new T.PerspectiveCamera(14, 1, 20, 30000);
@@ -1161,8 +1282,11 @@ async function start3D() {
     heroR.setSize(heroSize[0], heroSize[1], false); stageR.setSize(stageSize[0], stageSize[1], false);
     heroCam.aspect = heroSize[0] / heroSize[1]; stageCam.aspect = stageSize[0] / stageSize[1];
     heroCam.updateProjectionMatrix(); stageCam.updateProjectionMatrix();
-    const hp = fitFront(heroCam, heroSize[0], heroSize[1], isMobile() ? [.04, .06, .96, .94] : [.33, .08, .97, .88]);
-    heroCam.position.copy(hp.pos); heroCam.lookAt(hp.target);
+    const off = isMobile() ? 0 : -.13 * heroSize[0];
+    heroCam.setViewOffset(heroSize[0], heroSize[1], off, isMobile() ? .12 * heroSize[1] : 0, heroSize[0], heroSize[1]);
+    { const aspect = heroSize[0] / heroSize[1], fov = heroCam.fov * Math.PI / 180, bw = B.x1 - B.x0 + 40, bh = B.y1 - B.y0 + 40;
+      const Hv = Math.max(bh / (isMobile() ? .6 : .84), bw / ((isMobile() ? .92 : .72) * aspect)); Dfull = Hv / 2 / Math.tan(fov / 2) + 60; }
+    readScroll.done = false; readScroll();
     frontPose = fitFront(stageCam, stageSize[0], stageSize[1], isMobile() ? [.04, .2, .96, .86] : state.corr ? [.04, .12, .98, .5] : [.05, .14, .95, .84]);
     if (state.view === 'front' && !tween && !keep) { stageCam.position.copy(frontPose.pos); controls.target.copy(frontPose.target); stageCam.lookAt(frontPose.target); }
     else if (state.view === '3d' && !tween) { const p = pose3D(); stageCam.position.copy(p.pos); controls.target.copy(p.target); }
@@ -1199,7 +1323,7 @@ async function start3D() {
       needStage = true; again = true;
       if (k >= 1) { const done = tween.done; tween = null; done && done(); }
     } else if (controls.enabled && controls.update()) { needStage = true; again = true; }
-    if (heroVis && needHero) { scene.environment = envs.get(heroR); heroR.render(scene, heroCam); needHero = false; }
+    if (heroVis && needHero) { lookStory(); scene.environment = envs.get(heroR); heroR.render(scene, heroCam); needHero = false; lookConfig(); }
     if (stageVis && needStage) { scene.environment = envs.get(stageR); stageR.render(scene, stageCam); needStage = false; placeOverlays(); }
     if (again) schedule(); else lastT = 0;
   }
