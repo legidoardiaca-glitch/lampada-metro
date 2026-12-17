@@ -57,7 +57,7 @@ h1{font-size:clamp(40px,4.4vw,72px);line-height:.98;letter-spacing:-.04em;font-w
 .switch[aria-checked="true"] .knob{background:var(--ink)}
 .switch[aria-checked="true"] .knob::after{transform:translateX(14px)}
 .stage-foot{position:absolute;left:var(--pad);right:var(--pad);bottom:18px;z-index:4;display:flex;justify-content:space-between;gap:16px;font-size:14px;color:var(--grey);pointer-events:none}
-.stage-foot .ghost-key::before{content:"";display:inline-block;width:18px;height:6px;border-radius:3px;background:#d2d2d2;margin-right:8px;vertical-align:middle}
+.stage-foot .ghost-key::before{content:"";display:inline-block;width:18px;height:5px;border-radius:3px;background:#dedede;margin-right:8px;vertical-align:middle}
 .dims{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:visible}
 .dims text{font:13px var(--font);fill:var(--grey);font-variant-numeric:tabular-nums}
 .hotspots{position:absolute;inset:0;z-index:3;pointer-events:none}
@@ -92,7 +92,10 @@ h1{font-size:clamp(40px,4.4vw,72px);line-height:.98;letter-spacing:-.04em;font-w
 .tile .t-note{font-size:13px;color:var(--ink)}
 .tile .t-note.off{color:var(--grey)}
 .tile .t-note.off::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--grey);margin-right:6px;vertical-align:1px}
-.alerts{display:grid;gap:10px;margin:18px 0 0}
+.alerts{display:grid;gap:10px;margin:0 0 18px}
+.alerts:empty{display:none}
+.mini{font-size:15px;margin:0 0 14px;font-variant-numeric:tabular-nums}
+.mini span{color:var(--grey)}
 .alert{border-left:2px solid var(--ink);padding:4px 0 4px 14px}
 .alert p{font-size:15px;color:var(--grey)}
 .alert strong{color:var(--ink)}
@@ -148,8 +151,8 @@ footer{padding:28px var(--pad) 40px;border-top:1px solid var(--line);font-size:1
   .top nav{gap:20px}
   html{scroll-padding-top:0}
   .hero{height:auto;min-height:0}
-  .hero-stage{position:relative;height:56svh;min-height:300px}
-  .hero-text{position:static;padding:8px var(--pad) 0}
+  .hero-stage{position:relative;height:min(56svh,calc(64vw + 40px));min-height:260px}
+  .hero-text{position:static;width:auto;padding:8px var(--pad) 0}
   .hero-caption{position:static;padding:22px var(--pad) 36px}
   .cta{width:100%;justify-content:center}
   .config{display:block}
@@ -232,8 +235,9 @@ footer{padding:28px var(--pad) 40px;border-top:1px solid var(--line);font-size:1
     <div class="panel">
       <div class="panel-head"><h2>Tria les peces</h2><p class="count" id="count"></p></div>
       <div class="presets" role="group" aria-label="Combinacions ràpides" id="presets"></div>
-      <ul class="tiles" id="tiles"></ul>
       <div class="alerts" id="alerts"></div>
+      <p class="mini" id="mini"></p>
+      <ul class="tiles" id="tiles"></ul>
 
       <section class="summary" aria-labelledby="sumTitle">
         <h2 id="sumTitle">La teva làmpada</h2>
@@ -679,6 +683,7 @@ function update() {
     b.setAttribute('aria-label', `${pc.name}, nivell ${pc.level}, ${grp(pc.len)} mil·límetres${id === 'L1' ? ", porta l'endoll" : ''}${dark ? ', sense corrent' : ''}`);
   });
   $('#alerts').innerHTML = alertsFor(R).map(a => `<div class="alert"><p><strong>${a.title}</strong> ${a.text}</p>${a.add ? `<button type="button" data-add="${a.add}">Afegeix ${withArt(a.add)}</button>` : ''}</div>`).join('');
+  $('#mini').innerHTML = sel.size ? `${sizeTxt(R.size)} <span>a la paret</span> · ${mm(R.depth)} <span>de fons</span> · ${dec1(R.W)} W` : '';
   $('#sumSize').textContent = sel.size ? sizeTxt(R.size) : '—';
   $('#sumDepth').textContent = sel.size ? mm(R.depth) : '—';
   $('#sumBtn').textContent = grp(R.buttons);
@@ -748,7 +753,7 @@ function sectionSVG(a, opts = {}) {
   s += `<text x="${(X0 + 12) / 2 + 1}" y="12" text-anchor="middle" class="t">Paret</text>`;
   const wmax = Math.max(bx1 + 70, 330);
   return `<svg class="section" viewBox="0 0 ${wmax} 172" role="img" aria-label="Secció lateral de ${a.c.name}: de la paret al botó, ${frontZ} mil·límetres.">
-    <style>.t{font:11.5px var(--font,Helvetica,Arial,sans-serif);fill:#5e5e5e}.t.k{fill:#111}.t.g{fill:#8a8a8a}</style>${s}</svg>`;
+    <style>.t{font:12px var(--font,Helvetica,Arial,sans-serif);fill:#5e5e5e}.t.k{fill:#111}.t.g{fill:#6e6e6e}</style>${s}</svg>`;
 }
 function mixHex(a, b, t) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
@@ -930,7 +935,7 @@ function paintGlow(P, pc, k = 1) {
   P.clear();
   pc.ranges.forEach((rg, i) => {
     const pts = rg.half ? offsetPts(pc.samples[i], rg.half * 3) : pc.samples[i].map(q => q.p);
-    const c = rg.color;
+    const c = mixHex(rg.color, '#ffffff', .1);
     P.line(pts, 12, hexRGBA(c, .48 * k), 24);
     P.line(pts, 12, hexRGBA(c, .58 * k), 8);
   });
@@ -959,7 +964,7 @@ async function start3D() {
     const pm = new T.PMREMGenerator(r); envs.set(r, pm.fromScene(new RoomEnvironment(), 0.04).texture); pm.dispose();
   }
   const scene = new T.Scene();
-  scene.environmentIntensity = 0.3;
+  scene.environmentIntensity = 0.36;
   const B = M.bbox, CX = (B.x0 + B.x1) / 2, CY = (B.y0 + B.y1) / 2;
 
   // paret
@@ -1000,16 +1005,16 @@ async function start3D() {
   function tubeMat(hex) {
     const c = new T.Color(hex);
     const m = new T.MeshPhysicalMaterial({ color:c.clone(), roughness:.36, metalness:0, clearcoat:.6, clearcoatRoughness:.28, sheen:.15, sheenRoughness:.5, sheenColor:c.clone().lerp(W3, .6) });
-    m.userData = { lit:c.clone(), off:c.clone().lerp(W3, .5), em:c.clone() };
+    m.userData = { lit:c.clone().lerp(W3, .04), off:c.clone().lerp(W3, .5), em:c.clone().lerp(W3, .05) };
     return m;
   }
-  const setMatLight = (m, f) => { const u = m.userData; m.color.copy(u.off).lerp(u.lit, f); m.emissive.copy(u.em).multiplyScalar(.9 * f); };
+  const setMatLight = (m, f) => { const u = m.userData; m.color.copy(u.off).lerp(u.lit, f); m.emissive.copy(u.em).multiplyScalar(.7 * f); };
   const standMat = new T.MeshStandardMaterial({ color:'#e7e7e7', roughness:.55 });
   const frostMat = new T.MeshPhysicalMaterial({ color:'#f3f3f3', roughness:.42, clearcoat:.4, clearcoatRoughness:.35 });
   const ringMat = new T.MeshStandardMaterial({ color:'#121212', roughness:.42, metalness:0 });
   const discLit = new T.MeshStandardMaterial({ color:'#ffffff', emissive:'#ffffff', emissiveIntensity:.85, roughness:.3 });
   const discOff = new T.MeshStandardMaterial({ color:'#d2d2d2', roughness:.4 });
-  const ghostMat = new T.MeshStandardMaterial({ color:'#d6d6d6', roughness:.7, transparent:true, opacity:.55, depthWrite:false });
+  const ghostMat = new T.MeshStandardMaterial({ color:'#e4e4e4', roughness:.8, transparent:true, opacity:.42, depthWrite:false });
   const hiMat = new T.MeshBasicMaterial({ color:'#111111', toneMapped:false });
 
   // tub escombrat (secció circular o mitja secció per als trams bicolors), amb tapes rodones
@@ -1060,7 +1065,7 @@ async function start3D() {
     const ghost = new T.Group();
     pc.ranges.forEach((rg, i) => {
       if (rg.dup) return;
-      const m = new T.Mesh(sweep(pc.samples[i], z, TUBE_R * .82, 0, rg.capS || rg.trunk, rg.capE), ghostMat);
+      const m = new T.Mesh(sweep(pc.samples[i], z, TUBE_R * .6, 0, rg.capS || rg.trunk, rg.capE), ghostMat);
       m.layers.set(1); m.userData.piece = pc.id; ghost.add(m);
     });
     scene.add(ghost);
@@ -1150,7 +1155,7 @@ async function start3D() {
   }
   const isMobile = () => innerWidth <= 900;
   let heroSize = [1, 1], stageSize = [1, 1], frontPose = null, tween = null;
-  function sizeAll() {
+  function sizeAll(keep) {
     const hs = $('#heroStage').getBoundingClientRect(), ss = $('#stageView').getBoundingClientRect();
     heroSize = [Math.max(1, hs.width), Math.max(1, hs.height)]; stageSize = [Math.max(1, ss.width), Math.max(1, ss.height)];
     heroR.setSize(heroSize[0], heroSize[1], false); stageR.setSize(stageSize[0], stageSize[1], false);
@@ -1158,8 +1163,8 @@ async function start3D() {
     heroCam.updateProjectionMatrix(); stageCam.updateProjectionMatrix();
     const hp = fitFront(heroCam, heroSize[0], heroSize[1], isMobile() ? [.04, .06, .96, .94] : [.33, .08, .97, .88]);
     heroCam.position.copy(hp.pos); heroCam.lookAt(hp.target);
-    frontPose = fitFront(stageCam, stageSize[0], stageSize[1], isMobile() ? [.04, .2, .96, .86] : [.05, .14, .95, .84]);
-    if (state.view === 'front' && !tween) { stageCam.position.copy(frontPose.pos); controls.target.copy(frontPose.target); stageCam.lookAt(frontPose.target); }
+    frontPose = fitFront(stageCam, stageSize[0], stageSize[1], isMobile() ? [.04, .2, .96, .86] : state.corr ? [.04, .12, .98, .5] : [.05, .14, .95, .84]);
+    if (state.view === 'front' && !tween && !keep) { stageCam.position.copy(frontPose.pos); controls.target.copy(frontPose.target); stageCam.lookAt(frontPose.target); }
     else if (state.view === '3d' && !tween) { const p = pose3D(); stageCam.position.copy(p.pos); controls.target.copy(p.target); }
     controls.minDistance = frontPose.D * .3; controls.maxDistance = frontPose.D * 1.5;
     needHero = needStage = true; schedule();
@@ -1215,14 +1220,14 @@ async function start3D() {
       el.style.display = z < 1 ? '' : 'none'; el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
     const svg = $('#dims');
-    if (state.view !== 'front' || tween || !curR.bbox) { svg.innerHTML = ''; return; }
+    if (state.view !== 'front' || tween || !curR.bbox || state.corr) { svg.innerHTML = ''; return; }
     const b = curR.bbox, [ax, ay] = toScreen(b.x0, b.y0, 0), [bx, by] = toScreen(b.x1, b.y1, 0);
     const yl = Math.min(ay + 22, stageSize[1] - 44), xr = Math.min(bx + 22, stageSize[0] - 12);
     const tick = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9a9a9a"/>`;
     svg.innerHTML = tick(ax, yl, bx, yl) + tick(ax, yl - 5, ax, yl + 5) + tick(bx, yl - 5, bx, yl + 5) +
       `<rect x="${(ax + bx) / 2 - 38}" y="${yl - 9}" width="76" height="18" fill="#fff"/><text x="${(ax + bx) / 2}" y="${yl + 4.5}" text-anchor="middle">${mm(curR.size[0])}</text>` +
       tick(xr, by, xr, ay) + tick(xr - 5, by, xr + 5, by) + tick(xr - 5, ay, xr + 5, ay) +
-      `<rect x="${xr - 36}" y="${(ay + by) / 2 - 9}" width="72" height="18" fill="#fff"/><text x="${xr}" y="${(ay + by) / 2 + 4.5}" text-anchor="middle">${mm(curR.size[1])}</text>`;
+      `<rect x="${Math.min(xr - 36, stageSize[0] - 76)}" y="${(ay + by) / 2 - 9}" width="72" height="18" fill="#fff"/><text x="${Math.min(xr, stageSize[0] - 40)}" y="${(ay + by) / 2 + 4.5}" text-anchor="middle">${mm(curR.size[1])}</text>`;
   }
 
   // clic sobre una peça grisa: l'afegeix
@@ -1274,7 +1279,9 @@ async function start3D() {
       $('#dims').innerHTML = ''; schedule();
     },
     setExplode(on) { exTarget = on ? 1 : 0; if (reduceMotion) { ex = exTarget; for (const pc of PIECES) applyPiece(pc.id); buildDyn(); needHero = needStage = true; } schedule(); },
-    highlight(name) { hiName = name; for (const [n, b] of btnMeshes) b.hi.visible = n === name; needStage = true; schedule(); },
+    highlight(name) {
+      const wasOpen = !!hiName; hiName = name;
+      if (!isMobile() && wasOpen !== !!name) { sizeAll(true); if (state.view === 'front') api.setView('front'); } for (const [n, b] of btnMeshes) b.hi.visible = n === name; needStage = true; schedule(); },
     placeOverlays
   };
   sizeAll();
