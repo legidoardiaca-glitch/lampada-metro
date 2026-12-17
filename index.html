@@ -42,7 +42,7 @@ h1{font-size:clamp(40px,4.4vw,72px);line-height:.98;letter-spacing:-.04em;font-w
 .hero-caption{position:absolute;right:var(--pad);bottom:clamp(28px,6vh,64px);font-size:14px;color:var(--grey);font-variant-numeric:tabular-nums}
 
 /* recorregut inicial */
-.story{position:relative;height:1500vh}
+.story{position:relative;height:2400vh}
 .story-stage{position:sticky;top:0;height:100svh;overflow:hidden;margin-top:calc(-1 * var(--hdr))}
 .story-stage canvas,.story-stage svg.flat{position:absolute;inset:0;width:100%;height:100%;display:block}
 .steps{position:absolute;inset:0;pointer-events:none}
@@ -1263,17 +1263,31 @@ async function start3D() {
     const o = a.o + (b.o - a.o) * t;
     heroCam.setViewOffset(heroSize[0], heroSize[1], (isMobile() ? 0 : -.13 * heroSize[0]) * o, (isMobile() ? .12 * heroSize[1] : 0) * o + .14 * heroSize[1] * (1 - o), heroSize[0], heroSize[1]);
   }
-  function readScroll() {
-    const r = $('#inici').getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
-    const p = Math.max(0, Math.min(1, -r.top / span));
-    document.querySelectorAll('.step').forEach(el => {
-      const a = +el.dataset.a, b = +el.dataset.b, w = .022;
+  let storyTarget = 0;
+  const steps = [...document.querySelectorAll('.step')];
+  function applyStory(p) {
+    for (const el of steps) {
+      const a = +el.dataset.a, b = +el.dataset.b, w = .03;
       const o = Math.min(sm((p - a) / w + (a <= 0 ? 1 : 0)), sm((b - p) / w));
       el.style.opacity = o.toFixed(3); el.style.visibility = o > .01 ? 'visible' : 'hidden';
       el.style.transform = `translateY(calc(-50% + ${((1 - o) * 14 * (p < a ? 1 : -1)).toFixed(1)}px))`;
-    });
+    }
     $('#progBar').style.width = (p * 100).toFixed(2) + '%';
-    if (p !== storyP || !readScroll.done) { storyP = p; readScroll.done = true; storyCamera(p); needHero = true; schedule(); }
+    storyCamera(p); needHero = true;
+  }
+  function readScroll() {
+    const r = $('#inici').getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
+    storyTarget = Math.max(0, Math.min(1, -r.top / span));
+    if (!readScroll.done || reduceMotion) { readScroll.done = true; storyP = storyTarget; applyStory(storyP); }
+    schedule();
+  }
+  // el recorregut segueix el scroll amb suavitat (sense salts a cada cop de rodeta)
+  function stepStory(dt) {
+    const d = storyTarget - storyP;
+    if (Math.abs(d) < 2e-5) { if (d) { storyP = storyTarget; applyStory(storyP); } return false; }
+    storyP += d * Math.min(1, dt * 2.2);
+    applyStory(storyP);
+    return true;
   }
   addEventListener('scroll', readScroll, { passive:true });
 
@@ -1324,6 +1338,7 @@ async function start3D() {
     raf = 0;
     const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : .016; lastT = t;
     let again = false, lightChanged = false;
+    if (stepStory(dt)) again = true;
     for (const pc of PIECES) {
       const o = P3[pc.id];
       if (t < o.startAt) { again = true; continue; }
