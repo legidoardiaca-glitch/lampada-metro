@@ -42,7 +42,7 @@ h1{font-size:clamp(40px,4.4vw,72px);line-height:.98;letter-spacing:-.04em;font-w
 .hero-caption{position:absolute;right:var(--pad);bottom:clamp(28px,6vh,64px);font-size:14px;color:var(--grey);font-variant-numeric:tabular-nums}
 
 /* recorregut inicial */
-.story{position:relative;height:2400vh}
+.story{position:relative;height:100svh}
 .story-stage{position:sticky;top:0;height:100svh;overflow:hidden;margin-top:calc(-1 * var(--hdr))}
 .story-stage canvas,.story-stage svg.flat{position:absolute;inset:0;width:100%;height:100%;display:block}
 .steps{position:absolute;inset:0;pointer-events:none}
@@ -61,6 +61,11 @@ h1{font-size:clamp(40px,4.4vw,72px);line-height:.98;letter-spacing:-.04em;font-w
 .s-final h2.final{font-size:clamp(40px,4.4vw,72px);line-height:.98;letter-spacing:-.04em}
 .s-final p{margin-bottom:26px}
 .s-final .hero-caption{position:static;margin:22px 0 0;font-size:14px}
+.skip{position:absolute;right:var(--pad);bottom:36px;height:40px;padding:0 16px;border:1px solid #cfcfcf;border-radius:999px;background:rgba(255,255,255,.9);font-size:14px;z-index:5}
+.skip:hover{border-color:var(--ink)}
+.skip[hidden]{display:none}
+.s-open .hint button{font-size:14px;color:var(--grey);min-height:44px;pointer-events:auto}
+.s-open .hint button:hover{color:var(--ink)}
 .progress{position:absolute;left:var(--pad);right:var(--pad);bottom:22px;height:1px;background:#e8e8e8}
 .progress span{display:block;height:1px;background:var(--ink);width:0}
 @media (max-width:900px){
@@ -218,7 +223,7 @@ footer{padding:28px var(--pad) 40px;border-top:1px solid var(--line);font-size:1
     <div class="story-stage" id="heroStage">
       <canvas id="heroCanvas" role="img" aria-label="Metro Lamp: la xarxa del metro feta de tubs de llum, a la paret."></canvas>
       <div class="steps">
-        <div class="step s-open" data-a="0" data-b=".08"><h1>Metro Lamp</h1><p class="lead">El metro de Barcelona, fet llum a la paret.</p><p class="hint">Baixa a poc a poc ↓</p></div>
+        <div class="step s-open" data-a="0" data-b=".08"><h1>Metro Lamp</h1><p class="lead">El metro de Barcelona, fet llum a la paret.</p><p class="hint"><button type="button" id="play">Fes scroll per començar ↓</button></p></div>
         <div class="step" data-a=".12" data-b=".205"><p class="kicker">01 · Les peces</p><h2>Cada línia és una peça.</h2><p>Un tub translúcid amb LEDs a dins. La L1 fa 966 mm i cada marca és una estació.</p></div>
         <div class="step" data-a=".235" data-b=".31"><p class="kicker">02 · L'endoll</p><h2>Tot comença a Hospital de Bellvitge.</h2><p>El cable entra per la L1. D'aquí surt el corrent per a tota la làmpada.</p></div>
         <div class="step" data-a=".335" data-b=".475"><p class="kicker">03 · La llum</p><h2>La llum recorre la línia.</h2><p>El corrent avança per la L1 i encén els seus 77 LEDs, estació rere estació.</p></div>
@@ -228,6 +233,7 @@ footer{padding:28px var(--pad) 40px;border-top:1px solid var(--line);font-size:1
         <div class="step s-final" data-a=".91" data-b="9"><h2 class="final" id="heroTitle">El metro, peça a peça.</h2><p>Cada línia és un tub de llum. Tria les que vulguis: s'apilen a la paret i s'encenen juntes.</p><a class="cta" href="#configura">Configura-la <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2 7.5 7 12.5l5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a><p class="hero-caption" id="heroCaption">Xarxa sencera · 8 peces</p></div>
       </div>
       <div class="progress" aria-hidden="true"><span id="progBar"></span></div>
+      <button type="button" class="skip" id="skip" hidden>Salta ›</button>
     </div>
   </section>
 
@@ -1275,21 +1281,42 @@ async function start3D() {
     $('#progBar').style.width = (p * 100).toFixed(2) + '%';
     storyCamera(p); needHero = true;
   }
-  function readScroll() {
-    const r = $('#inici').getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
-    storyTarget = Math.max(0, Math.min(1, -r.top / span));
-    if (!readScroll.done || reduceMotion) { readScroll.done = true; storyP = storyTarget; applyStory(storyP); }
-    schedule();
+  // Recorregut com un vídeo: comença amb el primer scroll i avança sol fins a la pantalla final
+  const DUR = 60000;
+  let playing = false, played = false, playStart = 0;
+  const lock = on => { document.documentElement.style.overflow = on ? 'hidden' : ''; };
+  function readScroll() { applyStory(storyP); schedule(); }
+  function startStory() {
+    if (playing || played) return;
+    if (reduceMotion) { endStory(); return; }
+    playing = true; playStart = performance.now() - storyTarget * DUR; lock(true);
+    scrollTo(0, 0); $('#skip').hidden = false; schedule();
   }
-  // el recorregut segueix el scroll amb suavitat (sense salts a cada cop de rodeta)
+  function endStory() {
+    playing = false; played = true; storyTarget = 1; lock(false);
+    $('#skip').hidden = true; schedule();
+  }
   function stepStory(dt) {
+    if (playing) { storyTarget = Math.min(1, (performance.now() - playStart) / DUR); if (storyTarget >= 1) endStory(); }
     const d = storyTarget - storyP;
-    if (Math.abs(d) < 2e-5) { if (d) { storyP = storyTarget; applyStory(storyP); } return false; }
-    storyP += d * Math.min(1, dt * 2.2);
+    if (Math.abs(d) < 2e-5) { if (d) { storyP = storyTarget; applyStory(storyP); } return playing; }
+    storyP += d * Math.min(1, dt * 2.5);
     applyStory(storyP);
     return true;
   }
-  addEventListener('scroll', readScroll, { passive:true });
+  const atTop = () => scrollY < 40;
+  addEventListener('wheel', e => { if (!played && atTop() && e.deltaY > 0) { e.preventDefault(); startStory(); } else if (playing) e.preventDefault(); }, { passive:false });
+  let ty = null;
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive:true });
+  addEventListener('touchmove', e => { if (playing) { e.preventDefault(); return; } if (!played && atTop() && ty !== null && ty - e.touches[0].clientY > 8) { e.preventDefault(); startStory(); } }, { passive:false });
+  addEventListener('keydown', e => {
+    if (playing && e.key === 'Escape') { endStory(); return; }
+    if (!played && atTop() && ['ArrowDown', 'PageDown', ' ', 'Spacebar'].includes(e.key) && !e.target.closest('input,textarea,button,a')) { e.preventDefault(); startStory(); }
+  });
+  $('#skip').addEventListener('click', endStory);
+  $('#play').addEventListener('click', startStory);
+  document.querySelectorAll('a[href="#configura"]').forEach(a => a.addEventListener('click', () => { if (playing) endStory(); }));
+
 
   // càmeres
   const heroCam = new T.PerspectiveCamera(14, 1, 20, 30000);
