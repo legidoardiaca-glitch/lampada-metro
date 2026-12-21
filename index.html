@@ -383,9 +383,9 @@ const PRESETS = [
 
 /* Mides físiques (mm) */
 const L1_MM = 966, LED_PER_MM = 77 / 966;
-const TUBE_R = 6, TICK_HALF = 12, TICK_R = 2.1;
-const BTN_R = 13, DISC_R = 9.3;
-const STANDOFF = 22, GAP = 18, BTN_H = 11;      // 22 + 12 + 11 = 45 mm amb el nivell 0
+const TUBE_R = 4.5, TICK_HALF = 9, TICK_R = 1.6;
+const BTN_R = 9.75, DISC_R = 7;
+const STANDOFF = 24, GAP = 18, BTN_H = 12;      // 24 + 9 + 12 = 45 mm amb el nivell 0
 const EXPLODE = 46;                              // mm extra per nivell a «Separa els nivells»
 const R_PX = 20;                                 // radi de corba constant (px de l'esquema)
 const zc = (lvl, ex = 0) => STANDOFF + TUBE_R + (GAP + EXPLODE * ex) * lvl;  // centre del tub
@@ -758,12 +758,12 @@ function sectionSVG(a, opts = {}) {
     s += `<text x="${X(zc(L))}" y="166" text-anchor="middle" class="t">${L}</text>`;
   }
   // suport, columna, ponts
-  s += `<rect x="${X0}" y="${yc - 5.5}" width="${X(zc(a.lo) - TUBE_R) - X0}" height="11" fill="#dedede"/>`;
-  if (a.hi > a.lo) s += `<rect x="${X(zc(a.lo))}" y="${yc - 8}" width="${X(zc(a.hi)) - X(zc(a.lo))}" height="16" fill="#f3f3f3" stroke="#bdbdbd"/>`;
+  s += `<rect x="${X0}" y="${yc - 4.3}" width="${X(zc(a.lo) - TUBE_R) - X0}" height="8.6" fill="#dedede"/>`;
+  if (a.hi > a.lo) s += `<rect x="${X(zc(a.lo))}" y="${yc - 6.5}" width="${X(zc(a.hi)) - X(zc(a.lo))}" height="13" fill="#f3f3f3" stroke="#bdbdbd"/>`;
   for (const L of a.empty) {
     const x = X(zc(L) - 8);
-    s += `<rect x="${x}" y="${yc - 17}" width="${16 * k}" height="34" rx="3" fill="#f6f6f6" stroke="#8c8c8c"/>`;
-    for (let r = 1; r <= 3; r++) s += `<line x1="${x + r * 8 * k / 2}" y1="${yc - 17}" x2="${x + r * 8 * k / 2}" y2="${yc + 17}" stroke="#c4c4c4"/>`;
+    s += `<rect x="${x}" y="${yc - 14}" width="${16 * k}" height="28" rx="3" fill="#f6f6f6" stroke="#8c8c8c"/>`;
+    for (let r = 1; r <= 3; r++) s += `<line x1="${x + r * 8 * k / 2}" y1="${yc - 14}" x2="${x + r * 8 * k / 2}" y2="${yc + 14}" stroke="#c4c4c4"/>`;
     s += `<text x="${X(zc(L))}" y="26" text-anchor="middle" class="t">Pont</text>`;
   }
   // línies que hi passen
@@ -951,8 +951,8 @@ function paintShadows(P, items, cable) {
     P.line([[p[0] + s0.ox, p[1] + s0.oy], [p[0] + s1.ox, p[1] + s1.oy]], w, `rgba(0,0,0,${sm.a})`, sm.sig);
   };
   if (cable) { const s = shadowOf(8); P.line(cable, 3.4, `rgba(0,0,0,${s.a * .8})`, 1.6, s.ox, s.oy); }
-  for (const s of items.stands) streak(s.p, 2, s.z1, 5.6);
-  for (const st of items.stacks) streak(st.p, 2, st.zlo, 5.6);
+  for (const s of items.stands) streak(s.p, 2, s.z1, 4.2);
+  for (const st of items.stacks) streak(st.p, 2, st.zlo, 4.2);
   // per nivell: de més a prop de la paret a més lluny
   const zs = [...new Set(items.tubes.map(t => t.z))].sort((a, b) => a - b);
   for (const z of zs) {
@@ -962,8 +962,8 @@ function paintShadows(P, items, cable) {
   }
   for (const st of items.stacks) {
     if (st.zhi > st.zlo) streak(st.p, st.zlo, st.zhi, 8);
-    for (const z of st.empty) { const s = shadowOf(z); P.disc(st.p, 8.6, `rgba(0,0,0,${s.a})`, s.sig, s.ox, s.oy); }
-    for (const l of st.links) { const s = shadowOf(l.z); P.line([l.from, st.p], 7, `rgba(0,0,0,${s.a})`, s.sig, s.ox, s.oy); }
+    for (const z of st.empty) { const s = shadowOf(z); P.disc(st.p, 6.6, `rgba(0,0,0,${s.a})`, s.sig, s.ox, s.oy); }
+    for (const l of st.links) { const s = shadowOf(l.z); P.line([l.from, st.p], 5.4, `rgba(0,0,0,${s.a})`, s.sig, s.ox, s.oy); }
     streak(st.p, st.zhi + TUBE_R, st.front, BTN_R * 2);
     const s = shadowOf(st.front - 3); P.disc(st.p, BTN_R, `rgba(0,0,0,${s.a})`, s.sig, s.ox, s.oy);
   }
@@ -973,8 +973,9 @@ function paintGlow(P, pc, k = 1) {
   pc.ranges.forEach((rg, i) => {
     const pts = rg.half ? offsetPts(pc.samples[i], rg.half * 3) : pc.samples[i].map(q => q.p);
     const c = mixHex(rg.color, '#ffffff', .16);
-    P.line(pts, 12, hexRGBA(c, .48 * k), 24);
-    P.line(pts, 12, hexRGBA(c, .58 * k), 8);
+    P.line(pts, 10, hexRGBA(c, .62 * k), 34);
+    P.line(pts, 10, hexRGBA(c, .55 * k), 14);
+    P.line(pts, 8, hexRGBA(c, .5 * k), 5);
   });
 }
 
@@ -1031,17 +1032,17 @@ async function start3D() {
   // geometries compartides
   const tickGeo = new T.CapsuleGeometry(TICK_R, TICK_HALF * 2 - TICK_R * 2, 4, 12);
   const unitZ = r => { const g = new T.CylinderGeometry(r, r, 1, 18, 1); g.rotateX(Math.PI / 2); g.translate(0, 0, 0.5); return g; };
-  const standGeo = unitZ(2.8), colGeo = unitZ(4.2);
+  const standGeo = unitZ(2.1), colGeo = unitZ(3.2);
   const lathe = (pts, seg = 48) => { const g = new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), seg); g.rotateX(Math.PI / 2); return g; };
   const btnH = BTN_H + 1.5;
-  const ringGeo = lathe([[0, 0], [12.3, 0], [BTN_R, .7], [BTN_R, btnH - .9], [12.4, btnH], [DISC_R + .6, btnH], [DISC_R + .2, btnH - .5], [0, btnH - .5]]);
+  const ringGeo = lathe([[0, 0], [BTN_R - .6, 0], [BTN_R, .6], [BTN_R, btnH - .8], [BTN_R - .5, btnH], [DISC_R + .6, btnH], [DISC_R + .2, btnH - .5], [0, btnH - .5]]);
   const discGeo = lathe([[0, btnH - 1.2], [DISC_R, btnH - 1.2], [DISC_R, btnH - .2], [DISC_R - .6, btnH + .1], [0, btnH + .15]]);
-  const ribs = [[0, -8], [7.4, -8], [8.3, -7.3]];
-  for (let i = 0; i < 4; i++) { const y = -5.4 + i * 3.6; ribs.push([8.3, y - 1.1], [9.0, y - .5], [9.0, y + .5], [8.3, y + 1.1]); }
-  ribs.push([8.3, 7.3], [7.4, 8], [0, 8]);
+  const ribs = [[0, -8], [5.6, -8], [6.3, -7.3]];
+  for (let i = 0; i < 4; i++) { const y = -5.4 + i * 3.6; ribs.push([6.3, y - 1.1], [6.8, y - .5], [6.8, y + .5], [6.3, y + 1.1]); }
+  ribs.push([6.3, 7.3], [5.6, 8], [0, 8]);
   const bridgeGeo = lathe(ribs, 36);
-  const linkGeo = (() => { const g = new T.CylinderGeometry(3.6, 3.6, 1, 14, 1); g.translate(0, 0.5, 0); return g; })();
-  const glowRing = new T.RingGeometry(BTN_R + 2, BTN_R + 4.2, 48);
+  const linkGeo = (() => { const g = new T.CylinderGeometry(2.7, 2.7, 1, 14, 1); g.translate(0, 0.5, 0); return g; })();
+  const glowRing = new T.RingGeometry(BTN_R + 1.6, BTN_R + 3.4, 48);
 
   // materials
   const W3 = new T.Color('#ffffff');
